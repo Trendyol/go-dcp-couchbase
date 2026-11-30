@@ -1,8 +1,10 @@
 package main
 
 import (
-	"github.com/Trendyol/go-dcp-couchbase"
-	"github.com/sirupsen/logrus"
+	"os"
+
+	dcpcouchbase "github.com/Trendyol/go-dcp-couchbase"
+	"github.com/rs/zerolog"
 )
 
 func main() {
@@ -17,21 +19,16 @@ func main() {
 
 	defer connector.Close()
 	connector.Start()
-
 }
 
-func createLogger() *logrus.Logger {
-	logger := logrus.New()
+func createLogger() zerolog.Logger {
+	zerolog.MessageFieldName = "msg"
+	zerolog.LevelFieldName = "logLevel"
+	zerolog.TimestampFieldName = "timestamp"
 
-	logger.SetLevel(logrus.ErrorLevel)
-	formatter := &logrus.JSONFormatter{
-		FieldMap: logrus.FieldMap{
-			logrus.FieldKeyMsg:   "msg",
-			logrus.FieldKeyLevel: "logLevel",
-			logrus.FieldKeyTime:  "timestamp",
-		},
-	}
-
-	logger.SetFormatter(formatter)
-	return logger
+	return zerolog.New(os.Stdout).
+		Level(zerolog.ErrorLevel).
+		With().
+		Timestamp().
+		Logger()
 }

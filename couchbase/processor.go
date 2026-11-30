@@ -163,7 +163,7 @@ func (b *Processor) panicOrGo(action *CBActionDocument, err error) {
 
 func (b *Processor) handleError(action *CBActionDocument, err error) {
 	if b.sinkResponseHandler == nil {
-		logger.Log.Error("error while write, err: %v", err)
+		logger.Log.Error("error while write", "error", err)
 		panic(err)
 	}
 

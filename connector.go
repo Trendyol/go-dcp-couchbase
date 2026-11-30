@@ -17,7 +17,7 @@ import (
 
 	"gopkg.in/yaml.v3"
 
-	"github.com/sirupsen/logrus"
+	"github.com/rs/zerolog"
 
 	"github.com/Trendyol/go-dcp-couchbase/config"
 	"github.com/Trendyol/go-dcp-couchbase/couchbase"
@@ -149,7 +149,7 @@ func newConnector(cf any, mapper Mapper, sinkResponseHandler couchbase.SinkRespo
 
 	dcp, err := createDcp(cfg.Dcp, connector.listener)
 	if err != nil {
-		logger.Log.Error("dcp error: %v", err)
+		logger.Log.Error("dcp error", "error", err)
 		return nil, err
 	}
 
@@ -242,10 +242,8 @@ func (c *ConnectorBuilder) Build() (Connector, error) {
 	return newConnector(c.config, c.mapper, c.sinkResponseHandler)
 }
 
-func (c *ConnectorBuilder) SetLogger(l *logrus.Logger) *ConnectorBuilder {
-	logger.Log = &logger.Loggers{
-		Logrus: l,
-	}
+func (c *ConnectorBuilder) SetLogger(zero zerolog.Logger) *ConnectorBuilder {
+	logger.Set(zero)
 	return c
 }
 
@@ -260,9 +258,9 @@ func printConfiguration(config config.Couchbase) {
 
 	dst := &bytes.Buffer{}
 	if err := json.Compact(dst, configJSON); err != nil {
-		logger.Log.Error("error while print target couchbase configuration, err: %v", err)
+		logger.Log.Error("error while print target couchbase configuration", "error", err)
 		panic(err)
 	}
 
-	logger.Log.Info("using target couchbase config: %v", dst.String())
+	logger.Log.Info("using target couchbase config", "config", dst.String())
 }
