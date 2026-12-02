@@ -92,13 +92,13 @@ func (s *client) Connect() error {
 		s.config.ConnectionBufferSize, s.config.ConnectionTimeout,
 	)
 	if err != nil {
-		logger.Log.Error("error while connect to target bucket, err: %v", err)
+		logger.Log.Error("error while connect to target bucket", "error", err)
 		return err
 	}
 
 	s.agent = agent
 
-	logger.Log.Info("connected to %s, target bucket: %s", s.config.Hosts, s.config.BucketName)
+	logger.Log.Info("connected to target bucket", "hosts", s.config.Hosts, "bucket", s.config.BucketName)
 	return nil
 }
 
@@ -471,7 +471,7 @@ func (s *client) Execute(ctx context.Context, action *CBActionDocument, callback
 
 func (s *client) Close() {
 	_ = s.agent.Close()
-	logger.Log.Info("connections closed %s", s.config.Hosts)
+	logger.Log.Info("connections closed", "hosts", s.config.Hosts)
 }
 
 func NewClient(config *config.Couchbase) Client {
