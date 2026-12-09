@@ -8,9 +8,8 @@ retract (
 )
 
 require (
-	github.com/Trendyol/go-dcp v1.4.1
-	github.com/couchbase/gocbcore/v10 v10.10.0
-	github.com/json-iterator/go v1.1.12
+	github.com/Trendyol/go-dcp v1.4.3
+	github.com/couchbase/gocbcore/v10 v10.10.1
 	github.com/prometheus/client_golang v1.25.0
 	gopkg.in/yaml.v3 v3.0.1
 )
@@ -48,6 +47,7 @@ require (
 	github.com/google/gnostic-models v0.7.1 // indirect
 	github.com/google/uuid v1.6.0 // indirect
 	github.com/gorilla/websocket v1.5.4-0.20250319132907-e064f32e3674 // indirect
+	github.com/json-iterator/go v1.1.12 // indirect
 	github.com/klauspost/compress v1.20.5 // indirect
 	github.com/klauspost/cpuid/v2 v2.4.2 // indirect
 	github.com/mattn/go-colorable v0.1.16 // indirect

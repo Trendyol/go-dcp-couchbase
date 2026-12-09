@@ -1,13 +1,12 @@
-version: "3.8"
 services:
   couchbase:
     build:
       context: "test/couchbase"
     ports:
-      - "8091:8091"
-      - "11210:11210"
+      - "127.0.0.1:8091:8091"
+      - "127.0.0.1:11210:11210"
     healthcheck:
-      test: [ "CMD", "curl", "-f", "http://user:123456@localhost:8091/pools/default/buckets/dcp-test" ]
+      test: ["CMD-SHELL", "test -f /tmp/cb-ready && curl -sf --max-time 5 -u user:password http://127.0.0.1:8091/pools/default/buckets/dcp-test >/dev/null && curl -sf --max-time 5 -u user:password http://127.0.0.1:8091/pools/default/buckets/dcp-test-backup >/dev/null"]
       interval: 2s
-      timeout: 3s
-      retries: 60
+      timeout: 5s
+      retries: 90
