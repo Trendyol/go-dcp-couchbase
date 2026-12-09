@@ -8,6 +8,7 @@ import (
 
 type CbAction string
 
+// PathValue keeps its two-field positional literal layout for backward compatibility.
 type PathValue struct {
 	Path  []byte
 	Value []byte
@@ -23,10 +24,14 @@ const (
 	Increment     CbAction = "Increment"
 )
 
+// CBActionDocument describes a target Couchbase KV mutation or sub-document operation.
+// Optional ScopeName and CollectionName override collectionMapping and default target settings.
 type CBActionDocument struct {
 	EventTime         time.Time
 	Cas               *uint64
 	Type              CbAction
+	ScopeName         string
+	CollectionName    string
 	Path              []byte
 	Source            []byte
 	ID                []byte
@@ -62,6 +67,36 @@ func (doc *CBActionDocument) SetDocumentFlags(flags uint32) *CBActionDocument {
 
 func (doc *CBActionDocument) SetDisableAutoCreate(value bool) {
 	doc.DisableAutoCreate = value
+}
+
+// SetScopeName overrides the target Couchbase scope for this action.
+func (doc *CBActionDocument) SetScopeName(scopeName string) *CBActionDocument {
+	doc.ScopeName = scopeName
+	return doc
+}
+
+// SetCollectionName overrides the target Couchbase collection for this action.
+func (doc *CBActionDocument) SetCollectionName(collectionName string) *CBActionDocument {
+	doc.CollectionName = collectionName
+	return doc
+}
+
+// EffectiveSize returns Size when populated, otherwise estimates byte size from fields.
+func (doc *CBActionDocument) EffectiveSize() int {
+	if doc == nil {
+		return 0
+	}
+	if doc.Size > 0 {
+		return doc.Size
+	}
+	n := len(doc.ID) + len(doc.Path) + len(doc.Source)
+	for _, pv := range doc.PathValues {
+		n += len(pv.Path) + len(pv.Value)
+	}
+	for _, op := range doc.SubDocOps {
+		n += len(op.Path) + len(op.Value)
+	}
+	return n
 }
 
 func NewDeleteAction(key []byte) CBActionDocument {

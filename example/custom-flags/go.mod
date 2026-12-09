@@ -6,11 +6,11 @@ replace github.com/Trendyol/go-dcp-couchbase => ../../
 
 require (
 	github.com/Trendyol/go-dcp-couchbase v0.0.0-00010101000000-000000000000
-	github.com/couchbase/gocbcore/v10 v10.10.0
+	github.com/couchbase/gocbcore/v10 v10.10.1
 )
 
 require (
-	github.com/Trendyol/go-dcp v1.4.1 // indirect
+	github.com/Trendyol/go-dcp v1.4.3 // indirect
 	github.com/ansrivas/fiberprometheus/v2 v2.18.0 // indirect
 	github.com/asaskevich/EventBus v0.0.0-20200907212545-49d423059eef // indirect
 	github.com/beorn7/perks v1.0.1 // indirect

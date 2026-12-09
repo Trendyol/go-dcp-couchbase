@@ -1,12 +1,10 @@
 hosts:
   - localhost:8091
 username: user
-password: 123456
+password: password
 bucketName: dcp-test
 rollbackMitigation:
   disabled: true
-checkpoint:
-  type: manual
 dcp:
   group:
     name: groupName
@@ -14,12 +12,12 @@ metadata:
   type: couchbase
   readOnly: true
   config:
-    bucket: dcp-test
+    bucket: checkpoint-bucket-name
     scope: _default
     collection: _default
 couchbase:
   hosts:
     - localhost:8091
   username: user
-  password: 123456
+  password: password
   bucketName: dcp-test-backup
