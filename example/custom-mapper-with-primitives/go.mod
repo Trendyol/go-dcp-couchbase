@@ -6,7 +6,7 @@ replace github.com/Trendyol/go-dcp-couchbase => ./../..
 
 require (
 	github.com/Trendyol/go-dcp-couchbase v0.0.0
-	github.com/bytedance/sonic v1.15.5
+	github.com/bytedance/sonic v1.16.0
 )
 
 require (
