@@ -273,6 +273,13 @@ func (c *connector) mapBatchItem(item *models.BatchItem) (time.Time, []couchbase
 	return item.EventTime, actions
 }
 
+func (c *connector) mapParallel(batch *models.Batch) [][]couchbase.CBActionDocument {
+	return models.MapBatch(batch, 0, func(_ int, item *models.BatchItem) []couchbase.CBActionDocument {
+		_, actions := c.mapBatchItem(item)
+		return actions
+	})
+}
+
 func (c *connector) handleBatch(batch *models.Batch) error {
 	if batch == nil || len(batch.Items) == 0 || c.processor.IsClosed() {
 		return nil
@@ -285,10 +292,7 @@ func (c *connector) handleBatch(batch *models.Batch) error {
 		if shouldFinish {
 			defer listenerTrace.Finish()
 		}
-		view := &models.Batch{
-			Items: slices.Clone(origItems),
-			Bytes: batch.Bytes,
-		}
+		view := batch.View()
 		mapStart := time.Now()
 		var mapDur time.Duration
 		mapRecorded := false
@@ -324,6 +328,21 @@ func (c *connector) handleBatch(batch *models.Batch) error {
 			batch.Ack,
 			batch.Commit,
 		)
+		return nil
+	}
+
+	if batch.Workers() > 1 && len(origItems) > 1 {
+		start := time.Now()
+		mapped := c.mapParallel(batch)
+		c.processor.RecordMapperDuration(time.Since(start))
+		c.processor.ProcessBatch(len(origItems), func(i int) (time.Time, []couchbase.CBActionDocument) {
+			item := &origItems[i]
+			if len(mapped[i]) == 0 {
+				skipped++
+			}
+			return item.EventTime, mapped[i]
+		}, batch.Ack, batch.Commit)
+		c.processor.RecordSkippedEvents(skipped)
 		return nil
 	}
 

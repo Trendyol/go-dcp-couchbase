@@ -105,6 +105,24 @@ Benign KV statuses (`StatusKeyNotFound`, `StatusSubDocPathNotFound`, `StatusSubD
 
 ## Configuration
 
+### Parallel batch mapping
+
+```yaml
+dcp:
+  batch:
+    parallel:
+      enabled: true
+      workers: 0
+```
+
+Disabled by default. Zero selects GOMAXPROCS (up to 1024); one keeps sequential mapping.
+`SetMapper` callbacks can overlap even for the same key. Use independent, concurrency-safe
+mappers and return owned results. The connector passes results to the sink in input order
+and retains the existing acknowledgment policy. Mapping buffers one batch of results;
+measure CPU and memory before enabling it for lightweight workloads.
+`SetBatchMapper` still receives one whole batch. Use `models.MapBatch(batch, 0, fn)` or
+`batch.ForEachParallel(0, fn)` there to opt into the configured limit.
+
 See [go-dcp configuration](https://github.com/Trendyol/go-dcp#configuration) for DCP settings. YAML files support `${ENV_VAR}` scalar expansion. Checkpointing uses `go-dcp`'s default `checkpoint.type: "auto"` (`checkpoint.interval: 60s`) gated on `batch.Ack()`; set `checkpoint.type: "manual"` to commit synchronously after every flushed batch. Unset `dcp.config.priority` defaults to `"high"`.
 
 ### Couchbase (`couchbase.*`)
